@@ -3,552 +3,85 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>小六壬 · 天地人神</title>
+    <title>小六壬 · 干支五行方位全图</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@300;400;600;700;900&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
     <style>
-        :root {
-            --bg-deep: #050508;
-            --bg-panel: rgba(12, 12, 20, 0.85);
-            --gold: #c9a84c;
-            --gold-bright: #f5dfa0;
-            --gold-dim: rgba(201, 168, 76, 0.3);
-            --wood: #4caf50;
-            --fire: #f44336;
-            --earth: #ff9800;
-            --metal: #b0bec5;
-            --water: #42a5f5;
-            --auspicious: #e57373;
-            --inauspicious: #81c784;
-            --text-primary: #e8e0d0;
-            --text-secondary: #a09880;
-            --text-dim: #6a6050;
-        }
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body {
-            background: var(--bg-deep);
-            color: var(--text-primary);
-            font-family: 'Noto Sans SC', sans-serif;
-            min-height: 100vh;
-            overflow-x: hidden;
-        }
-        .bg-stars {
-            position: fixed;
-            inset: 0;
-            pointer-events: none;
-            z-index: 0;
-        }
-        .star {
-            position: absolute;
-            width: 2px;
-            height: 2px;
-            background: var(--gold);
-            border-radius: 50%;
-            animation: twinkle 3s ease-in-out infinite;
-        }
-        @keyframes twinkle {
-            0%, 100% { opacity: 0.2; }
-            50% { opacity: 0.8; }
-        }
-        header {
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            padding: 20px 40px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            z-index: 100;
-            background: linear-gradient(to bottom, rgba(5,5,8,0.9), transparent);
-        }
-        .logo {
-            font-family: 'Ma Shan Zheng', cursive;
-            font-size: 28px;
-            color: var(--gold);
-            letter-spacing: 4px;
-        }
-        nav { display: flex; gap: 30px; }
-        nav a {
-            color: var(--text-secondary);
-            text-decoration: none;
-            font-size: 14px;
-            transition: color 0.3s;
-            position: relative;
-        }
-        nav a:hover { color: var(--gold); }
-        nav a::after {
-            content: '';
-            position: absolute;
-            bottom: -4px;
-            left: 0;
-            width: 0;
-            height: 1px;
-            background: var(--gold);
-            transition: width 0.3s;
-        }
-        nav a:hover::after { width: 100%; }
-        main { position: relative; z-index: 1; padding-top: 80px; }
-        .hero {
-            min-height: calc(100vh - 80px);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-            padding: 40px;
-            position: relative;
-        }
-        .hero-title {
-            font-family: 'Ma Shan Zheng', cursive;
-            font-size: clamp(48px, 8vw, 80px);
-            color: var(--gold);
-            letter-spacing: 12px;
-            margin-bottom: 16px;
-            opacity: 0;
-            transform: translateY(30px);
-            animation: fadeUp 1s ease forwards;
-        }
-        .hero-subtitle {
-            font-family: 'Noto Serif SC', serif;
-            font-size: clamp(16px, 2vw, 20px);
-            color: var(--text-secondary);
-            letter-spacing: 8px;
-            margin-bottom: 60px;
-            opacity: 0;
-            transform: translateY(30px);
-            animation: fadeUp 1s ease 0.2s forwards;
-        }
-        @keyframes fadeUp {
-            to { opacity: 1; transform: translateY(0); }
-        }
-        .chart-container {
-            position: relative;
-            width: min(90vw, 900px);
-            height: min(90vw, 900px);
-            margin: 0 auto;
-        }
-        .chart-svg {
-            position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-        }
-        .center-palace {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            width: 140px;
-            height: 140px;
-            border-radius: 50%;
-            background: radial-gradient(circle at 30% 30%, rgba(255,152,0,0.3), rgba(255,152,0,0.1));
-            border: 2px solid var(--earth);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-            z-index: 10;
-        }
-        .center-palace:hover {
-            transform: translate(-50%, -50%) scale(1.15);
-            box-shadow: 0 0 60px rgba(255,152,0,0.4);
-        }
-        .center-palace .name {
-            font-family: 'Noto Serif SC', serif;
-            font-size: 24px;
-            font-weight: 700;
-            color: var(--earth);
-        }
-        .center-palace .god {
-            font-size: 12px;
-            color: var(--text-secondary);
-            margin-top: 4px;
-        }
-        .palace {
-            position: absolute;
-            width: 120px;
-            padding: 16px 12px;
-            border-radius: 16px;
-            text-align: center;
-            cursor: pointer;
-            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-            backdrop-filter: blur(10px);
-        }
-        .palace:hover { transform: scale(1.1); z-index: 20; }
-        .palace.good {
-            background: rgba(160, 40, 35, 0.2);
-            border: 1.5px solid rgba(229, 115, 115, 0.5);
-        }
-        .palace.good:hover { box-shadow: 0 0 40px rgba(229, 115, 115, 0.3); }
-        .palace.bad {
-            background: rgba(35, 100, 45, 0.2);
-            border: 1.5px solid rgba(129, 199, 132, 0.5);
-        }
-        .palace.bad:hover { box-shadow: 0 0 40px rgba(129, 199, 132, 0.3); }
-        .palace .name {
-            font-family: 'Noto Serif SC', serif;
-            font-size: 20px;
-            font-weight: 700;
-            margin-bottom: 6px;
-        }
-        .palace.good .name { color: var(--auspicious); }
-        .palace.bad .name { color: var(--inauspicious); }
-        .palace .god {
-            font-size: 13px;
-            color: var(--text-secondary);
-            margin-bottom: 4px;
-        }
-        .palace .element {
-            font-size: 11px;
-            padding: 2px 10px;
-            border-radius: 10px;
-            display: inline-block;
-        }
-        .palace .houses {
-            font-size: 10px;
-            color: var(--text-dim);
-            margin-top: 6px;
-            line-height: 1.4;
-        }
-        .palace-da { top: 15%; left: 50%; transform: translateX(-50%); }
-        .palace-su { top: 32%; right: 8%; }
-        .palace-chi { bottom: 32%; right: 8%; }
-        .palace-xiao { bottom: 15%; left: 50%; transform: translateX(-50%); }
-        .palace-liu { top: 32%; left: 8%; }
-        .trigram {
-            position: absolute;
-            width: 80px;
-            height: 80px;
-            border-radius: 12px;
-            background: rgba(16, 16, 26, 0.9);
-            border: 1.5px solid var(--gold-dim);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            transition: all 0.3s;
-        }
-        .trigram:hover {
-            transform: scale(1.1);
-            border-color: var(--gold);
-            box-shadow: 0 0 20px rgba(201, 168, 76, 0.2);
-        }
-        .trigram .symbol {
-            font-size: 24px;
-            color: var(--gold-bright);
-            margin-bottom: 2px;
-        }
-        .trigram .name { font-size: 14px; color: var(--text-primary); }
-        .tri-li { top: 0; left: 50%; transform: translateX(-50%); }
-        .tri-kun { top: 8%; right: 8%; }
-        .tri-dui { top: 50%; right: 0; transform: translateY(-50%); }
-        .tri-qian { bottom: 8%; right: 8%; }
-        .tri-kan { bottom: 0; left: 50%; transform: translateX(-50%); }
-        .tri-gen { bottom: 8%; left: 8%; }
-        .tri-zhen { top: 50%; left: 0; transform: translateY(-50%); }
-        .tri-xun { top: 8%; left: 8%; }
-        .direction {
-            position: absolute;
-            font-family: 'Noto Serif SC', serif;
-            font-size: 18px;
-            font-weight: 700;
-            color: var(--gold);
-        }
-        .dir-s { top: -30px; left: 50%; transform: translateX(-50%); }
-        .dir-n { bottom: -30px; left: 50%; transform: translateX(-50%); }
-        .dir-e { left: -30px; top: 50%; transform: translateY(-50%); }
-        .dir-w { right: -30px; top: 50%; transform: translateY(-50%); }
-        .info-panel {
-            position: fixed;
-            top: 50%;
-            right: -400px;
-            transform: translateY(-50%);
-            width: 360px;
-            max-height: 80vh;
-            background: var(--bg-panel);
-            backdrop-filter: blur(20px);
-            border: 1px solid var(--gold-dim);
-            border-radius: 20px;
-            padding: 30px;
-            overflow-y: auto;
-            transition: right 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-            z-index: 200;
-        }
-        .info-panel.active { right: 20px; }
-        .info-panel h3 {
-            font-family: 'Noto Serif SC', serif;
-            font-size: 28px;
-            color: var(--gold);
-            margin-bottom: 20px;
-            padding-bottom: 15px;
-            border-bottom: 1px solid var(--gold-dim);
-        }
-        .info-section { margin-bottom: 20px; }
-        .info-section h4 {
-            font-size: 14px;
-            color: var(--text-secondary);
-            margin-bottom: 8px;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-        }
-        .info-section p {
-            font-size: 14px;
-            line-height: 1.8;
-            color: var(--text-primary);
-        }
-        .close-panel {
-            position: absolute;
-            top: 15px;
-            right: 15px;
-            width: 32px;
-            height: 32px;
-            border-radius: 50%;
-            border: 1px solid var(--gold-dim);
-            background: transparent;
-            color: var(--text-secondary);
-            cursor: pointer;
-            font-size: 18px;
-            transition: all 0.3s;
-        }
-        .close-panel:hover {
-            background: var(--gold-dim);
-            color: var(--gold);
-        }
-        .wuxing-section { padding: 100px 40px; text-align: center; }
-        .section-title {
-            font-family: 'Ma Shan Zheng', cursive;
-            font-size: 42px;
-            color: var(--gold);
-            margin-bottom: 16px;
-        }
-        .section-subtitle {
-            font-size: 16px;
-            color: var(--text-secondary);
-            margin-bottom: 60px;
-        }
-        .wuxing-container {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 20px;
-            flex-wrap: wrap;
-            max-width: 1000px;
-            margin: 0 auto;
-        }
-        .wuxing-item {
-            width: 100px;
-            padding: 20px 10px;
-            border-radius: 16px;
-            text-align: center;
-            cursor: pointer;
-            transition: all 0.4s;
-            border: 1.5px solid transparent;
-        }
-        .wuxing-item:hover { transform: translateY(-10px); }
-        .wuxing-item.wood { background: rgba(76, 175, 80, 0.15); border-color: rgba(76, 175, 80, 0.4); }
-        .wuxing-item.wood:hover { box-shadow: 0 20px 40px rgba(76, 175, 80, 0.3); }
-        .wuxing-item.fire { background: rgba(244, 67, 54, 0.15); border-color: rgba(244, 67, 54, 0.4); }
-        .wuxing-item.fire:hover { box-shadow: 0 20px 40px rgba(244, 67, 54, 0.3); }
-        .wuxing-item.earth { background: rgba(255, 152, 0, 0.15); border-color: rgba(255, 152, 0, 0.4); }
-        .wuxing-item.earth:hover { box-shadow: 0 20px 40px rgba(255, 152, 0, 0.3); }
-        .wuxing-item.metal { background: rgba(176, 190, 197, 0.15); border-color: rgba(176, 190, 197, 0.4); }
-        .wuxing-item.metal:hover { box-shadow: 0 20px 40px rgba(176, 190, 197, 0.3); }
-        .wuxing-item.water { background: rgba(66, 165, 245, 0.15); border-color: rgba(66, 165, 245, 0.4); }
-        .wuxing-item.water:hover { box-shadow: 0 20px 40px rgba(66, 165, 245, 0.3); }
-        .wuxing-item .char {
-            font-family: 'Ma Shan Zheng', cursive;
-            font-size: 36px;
-            margin-bottom: 8px;
-        }
-        .wuxing-item.wood .char { color: var(--wood); }
-        .wuxing-item.fire .char { color: var(--fire); }
-        .wuxing-item.earth .char { color: var(--earth); }
-        .wuxing-item.metal .char { color: var(--metal); }
-        .wuxing-item.water .char { color: var(--water); }
-        .wuxing-item .label { font-size: 12px; color: var(--text-secondary); }
-        .arrow {
-            font-size: 24px;
-            color: var(--text-dim);
-            animation: pulse 2s infinite;
-        }
-        @keyframes pulse {
-            0%, 100% { opacity: 0.3; }
-            50% { opacity: 0.8; }
-        }
-        footer {
-            padding: 40px;
-            text-align: center;
-            border-top: 1px solid rgba(201, 168, 76, 0.1);
-        }
-        footer p { font-size: 12px; color: var(--text-dim); }
-        @media (max-width: 768px) {
-            .chart-container { width: 95vw; height: 95vw; }
-            .palace { width: 90px; padding: 10px 8px; }
-            .palace .name { font-size: 16px; }
-            .center-palace { width: 100px; height: 100px; }
-            .info-panel { width: 90vw; right: -100vw; }
-            .info-panel.active { right: 5vw; }
-            .wuxing-item { width: 70px; padding: 15px 8px; }
-        }
+        :root{--bg:#08080f;--gold:#c9a84c;--gold-bright:#f5dfa0;--gold-dim:rgba(201,168,76,.25);--wood:#66bb6a;--fire:#ef5350;--earth:#ffa726;--metal:#b0bec5;--water:#42a5f5;--ausp:#e57373;--inausp:#81c784;--center-c:#ffb74d;--txt:#e8e0d0;--txt2:#a09880;--txt3:#6a6050;--panel-bg:rgba(12,12,20,.92)}
+        *{margin:0;padding:0;box-sizing:border-box}html{font-size:16px}body{background:var(--bg);color:var(--txt);font-family:'Noto Sans SC',sans-serif;min-height:100vh;overflow-x:hidden}
+        .stars{position:fixed;inset:0;pointer-events:none;z-index:0}.star{position:absolute;width:1.5px;height:1.5px;background:var(--gold);border-radius:50%;animation:twinkle 4s ease-in-out infinite}@keyframes twinkle{0%,100%{opacity:.15}50%{opacity:.7}}
+        header{position:fixed;top:0;left:0;right:0;padding:12px 24px;display:flex;justify-content:space-between;align-items:center;z-index:100;background:linear-gradient(to bottom,rgba(8,8,15,.95),transparent)}.logo{font-family:'Ma Shan Zheng',cursive;font-size:22px;color:var(--gold);letter-spacing:3px}nav{display:flex;gap:20px}nav a{color:var(--txt2);text-decoration:none;font-size:13px;transition:color .3s;position:relative}nav a:hover{color:var(--gold)}nav a::after{content:'';position:absolute;bottom:-3px;left:0;width:0;height:1px;background:var(--gold);transition:width .3s}nav a:hover::after{width:100%}
+        main{position:relative;z-index:1;padding-top:60px}.hero{min-height:calc(100vh - 60px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;position:relative}.hero-title{font-family:'Ma Shan Zheng',cursive;font-size:clamp(32px,7vw,64px);color:var(--gold);letter-spacing:10px;margin-bottom:10px;opacity:0;transform:translateY(20px);animation:fadeUp .8s ease forwards}.hero-sub{font-family:'Noto Serif SC',serif;font-size:clamp(12px,1.8vw,16px);color:var(--txt2);letter-spacing:6px;margin-bottom:30px;opacity:0;transform:translateY(20px);animation:fadeUp .8s ease .15s forwards}@keyframes fadeUp{to{opacity:1;transform:translateY(0)}}
+        .chart-wrap{position:relative;width:min(92vw,880px);height:min(92vw,880px);margin:0 auto}.chart-svg{position:absolute;inset:0;width:100%;height:100%}
+        .dir{position:absolute;font-family:'Noto Serif SC',serif;font-weight:700;color:var(--gold);z-index:5}.dir-main{font-size:clamp(14px,2.5vw,20px)}.dir-sub{font-size:clamp(10px,1.5vw,14px);color:var(--txt3)}.d-s{top:2%;left:50%;transform:translateX(-50%)}.d-n{bottom:2%;left:50%;transform:translateX(-50%)}.d-e{left:2%;top:50%;transform:translateY(-50%)}.d-w{right:2%;top:50%;transform:translateY(-50%)}.d-se{top:14%;right:14%}.d-sw{bottom:14%;right:14%}.d-ne{top:14%;left:14%}.d-nw{bottom:14%;left:14%}
+        .tri{position:absolute;width:clamp(60px,10vw,88px);height:clamp(60px,10vw,88px);border-radius:12px;background:rgba(14,14,24,.9);border:1.5px solid var(--gold-dim);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:all .3s;z-index:5}.tri:hover{transform:scale(1.12);border-color:var(--gold);box-shadow:0 0 20px rgba(201,168,76,.2)}.tri .sym{font-size:clamp(18px,3vw,28px);color:var(--gold-bright);line-height:1}.tri .nm{font-size:clamp(10px,1.5vw,14px);color:var(--txt);margin-top:2px}.tri .el{font-size:clamp(8px,1.2vw,11px);margin-top:2px;padding:1px 6px;border-radius:6px}.tri .yy{font-size:clamp(7px,1vw,10px);color:var(--txt3);margin-top:1px}
+        .t-s{top:0;left:50%;transform:translateX(-50%)}.t-sw{bottom:6%;right:6%}.t-w{top:50%;right:0;transform:translateY(-50%)}.t-nw{bottom:6%;left:6%}.t-n{bottom:0;left:50%;transform:translateX(-50%)}.t-ne{top:6%;left:6%}.t-e{top:50%;left:0;transform:translateY(-50%)}.t-se{top:6%;right:6%}
+        .tri.wood{border-color:rgba(76,175,80,.35)}.tri.wood:hover{border-color:rgba(76,175,80,.7);box-shadow:0 0 20px rgba(76,175,80,.15)}.tri.fire{border-color:rgba(244,67,54,.35)}.tri.fire:hover{border-color:rgba(244,67,54,.7);box-shadow:0 0 20px rgba(244,67,54,.15)}.tri.earth{border-color:rgba(255,152,0,.35)}.tri.earth:hover{border-color:rgba(255,152,0,.7);box-shadow:0 0 20px rgba(255,152,0,.15)}.tri.metal{border-color:rgba(176,190,197,.35)}.tri.metal:hover{border-color:rgba(176,190,197,.7);box-shadow:0 0 20px rgba(176,190,197,.15)}.tri.water{border-color:rgba(66,165,245,.35)}.tri.water:hover{border-color:rgba(66,165,245,.7);box-shadow:0 0 20px rgba(66,165,245,.15)}
+        .el-wood{background:rgba(76,175,80,.12);color:var(--wood);border:1px solid rgba(76,175,80,.25)}.el-fire{background:rgba(244,67,54,.12);color:var(--fire);border:1px solid rgba(244,67,54,.25)}.el-earth{background:rgba(255,152,0,.12);color:var(--earth);border:1px solid rgba(255,152,0,.25)}.el-metal{background:rgba(176,190,197,.12);color:var(--metal);border:1px solid rgba(176,190,197,.25)}.el-water{background:rgba(66,165,245,.12);color:var(--water);border:1px solid rgba(66,165,245,.25)}
+        .br{position:absolute;text-align:center;cursor:pointer;transition:all .3s;z-index:4;white-space:nowrap}.br:hover{transform:scale(1.25)}.br .nm{font-family:'Noto Serif SC',serif;font-size:clamp(12px,1.8vw,16px);color:#7eb8da;font-weight:600}.br .info{font-size:clamp(7px,1vw,10px);color:var(--txt3)}
+        .pal{position:absolute;width:clamp(90px,14vw,130px);padding:clamp(8px,1.5vw,14px) clamp(6px,1vw,10px);border-radius:14px;text-align:center;cursor:pointer;transition:all .4s cubic-bezier(.4,0,.2,1);backdrop-filter:blur(8px);z-index:10}.pal:hover{transform:scale(1.1)!important;z-index:20}.pal.good{background:rgba(160,40,35,.18);border:1.5px solid rgba(229,115,115,.45)}.pal.good:hover{box-shadow:0 0 35px rgba(229,115,115,.25)}.pal.bad{background:rgba(35,100,45,.18);border:1.5px solid rgba(129,199,132,.45)}.pal.bad:hover{box-shadow:0 0 35px rgba(129,199,132,.25)}.pal.ctr{background:rgba(255,152,0,.12);border:1.5px solid rgba(255,167,38,.45);border-radius:50%}.pal.ctr:hover{box-shadow:0 0 35px rgba(255,152,0,.25)}
+        .pal .nm{font-family:'Noto Serif SC',serif;font-size:clamp(14px,2.2vw,20px);font-weight:700;margin-bottom:3px}.pal.good .nm{color:var(--ausp)}.pal.bad .nm{color:var(--inausp)}.pal.ctr .nm{color:var(--center-c)}.pal .god{font-size:clamp(9px,1.3vw,12px);color:var(--txt2);margin-bottom:2px}.pal .stems{font-size:clamp(9px,1.3vw,12px);color:var(--gold);font-weight:500;margin-bottom:2px}.pal .branches{font-size:clamp(8px,1.2vw,11px);color:#7eb8da;margin-bottom:3px}.pal .el{font-size:clamp(8px,1.1vw,10px);padding:1px 8px;border-radius:8px;display:inline-block;margin-bottom:2px}.pal .houses{font-size:clamp(7px,1vw,9px);color:var(--txt3);margin-top:2px;line-height:1.3}.pal .yy{font-size:clamp(7px,.9vw,9px);color:var(--txt3);margin-top:2px}
+        .p-da{left:8%;top:50%;transform:translateY(-50%)}.p-liu{top:22%;right:18%}.p-su{top:10%;left:50%;transform:translateX(-50%)}.p-chi{right:8%;top:50%;transform:translateY(-50%)}.p-xiao{bottom:10%;left:50%;transform:translateX(-50%)}.p-kong{top:50%;left:50%;transform:translate(-50%,-50%);width:clamp(80px,12vw,120px);height:clamp(80px,12vw,120px);display:flex;flex-direction:column;align-items:center;justify-content:center}
+        .info-panel{position:fixed;top:50%;right:-420px;transform:translateY(-50%);width:min(360px,90vw);max-height:80vh;background:var(--panel-bg);backdrop-filter:blur(20px);border:1px solid var(--gold-dim);border-radius:20px;padding:24px;overflow-y:auto;transition:right .5s cubic-bezier(.4,0,.2,1);z-index:200}.info-panel.active{right:10px}.info-panel h3{font-family:'Noto Serif SC',serif;font-size:24px;color:var(--gold);margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--gold-dim)}.is{margin-bottom:16px}.is h4{font-size:12px;color:var(--txt2);margin-bottom:6px;letter-spacing:2px}.is p{font-size:13px;line-height:1.8;color:var(--txt)}.close-btn{position:absolute;top:12px;right:12px;width:30px;height:30px;border-radius:50%;border:1px solid var(--gold-dim);background:transparent;color:var(--txt2);cursor:pointer;font-size:16px;transition:all .3s}.close-btn:hover{background:var(--gold-dim);color:var(--gold)}
+        .wx-sec{padding:60px 20px;text-align:center}.sec-title{font-family:'Ma Shan Zheng',cursive;font-size:clamp(28px,5vw,42px);color:var(--gold);margin-bottom:12px}.sec-sub{font-size:clamp(12px,1.5vw,16px);color:var(--txt2);margin-bottom:40px}.wx-row{display:flex;justify-content:center;align-items:center;gap:clamp(8px,2vw,20px);flex-wrap:wrap;max-width:900px;margin:0 auto}.wx-item{width:clamp(60px,12vw,100px);padding:clamp(12px,2vw,20px) clamp(6px,1vw,10px);border-radius:14px;text-align:center;cursor:pointer;transition:all .4s;border:1.5px solid transparent}.wx-item:hover{transform:translateY(-8px)}.wx-item.wood{background:rgba(76,175,80,.12);border-color:rgba(76,175,80,.35)}.wx-item.wood:hover{box-shadow:0 15px 30px rgba(76,175,80,.25)}.wx-item.fire{background:rgba(244,67,54,.12);border-color:rgba(244,67,54,.35)}.wx-item.fire:hover{box-shadow:0 15px 30px rgba(244,67,54,.25)}.wx-item.earth{background:rgba(255,152,0,.12);border-color:rgba(255,152,0,.35)}.wx-item.earth:hover{box-shadow:0 15px 30px rgba(255,152,0,.25)}.wx-item.metal{background:rgba(176,190,197,.12);border-color:rgba(176,190,197,.35)}.wx-item.metal:hover{box-shadow:0 15px 30px rgba(176,190,197,.25)}.wx-item.water{background:rgba(66,165,245,.12);border-color:rgba(66,165,245,.35)}.wx-item.water:hover{box-shadow:0 15px 30px rgba(66,165,245,.25)}.wx-item .ch{font-family:'Ma Shan Zheng',cursive;font-size:clamp(24px,4vw,36px);margin-bottom:4px}.wx-item.wood .ch{color:var(--wood)}.wx-item.fire .ch{color:var(--fire)}.wx-item.earth .ch{color:var(--earth)}.wx-item.metal .ch{color:var(--metal)}.wx-item.water .ch{color:var(--water)}.wx-item .lb{font-size:clamp(9px,1.2vw,12px);color:var(--txt2)}.arr{font-size:clamp(16px,2.5vw,24px);color:var(--txt3);animation:pulse 2s infinite}@keyframes pulse{0%,100%{opacity:.3}50%{opacity:.8}}
+        footer{padding:30px 20px;text-align:center;border-top:1px solid rgba(201,168,76,.08)}footer p{font-size:11px;color:var(--txt3)}
+        @media(max-width:600px){header{padding:10px 16px}.logo{font-size:18px;letter-spacing:2px}nav{gap:14px}nav a{font-size:11px}.hero{padding:10px}.hero-title{letter-spacing:6px}.chart-wrap{width:96vw;height:96vw}.pal{width:clamp(70px,18vw,100px);padding:6px 4px}.pal .nm{font-size:clamp(12px,3.5vw,16px)}.pal .stems{font-size:clamp(8px,2.2vw,10px)}.pal .branches{font-size:clamp(7px,2vw,9px)}.pal .el{font-size:clamp(7px,1.8vw,9px);padding:1px 5px}.pal .houses{font-size:clamp(6px,1.6vw,8px)}.pal .yy{display:none}.tri{width:clamp(48px,11vw,65px);height:clamp(48px,11vw,65px)}.tri .sym{font-size:clamp(14px,3.5vw,20px)}.tri .nm{font-size:clamp(8px,2vw,11px)}.tri .el,.tri .yy{display:none}.br .info{display:none}.info-panel{width:95vw;right:-100vw}.info-panel.active{right:2.5vw}.p-kong{width:clamp(65px,16vw,85px);height:clamp(65px,16vw,85px)}}@media(max-width:380px){.pal .houses{display:none}.pal .god{font-size:clamp(7px,2vw,9px)}}
     </style>
 </head>
 <body>
-    <div class="bg-stars" id="stars"></div>
-    <header>
-        <div class="logo">小六壬</div>
-        <nav>
-            <a href="#chart">六宫图</a>
-            <a href="#wuxing">五行生克</a>
-            <a href="#about">关于</a>
-        </nav>
-    </header>
-    <main>
-        <section class="hero" id="chart">
-            <h1 class="hero-title">天地人神</h1>
-            <p class="hero-subtitle">六宫 · 六神 · 十二宫 · 五行</p>
-            <div class="chart-container">
-                <svg class="chart-svg" viewBox="0 0 900 900">
-                    <circle cx="450" cy="450" r="440" fill="none" stroke="rgba(201,168,76,0.1)" stroke-width="1"/>
-                    <circle cx="450" cy="450" r="350" fill="none" stroke="rgba(201,168,76,0.08)" stroke-width="1"/>
-                    <circle cx="450" cy="450" r="260" fill="none" stroke="rgba(201,168,76,0.06)" stroke-width="1"/>
-                    <line x1="450" y1="50" x2="450" y2="850" stroke="rgba(201,168,76,0.05)" stroke-width="1" stroke-dasharray="8,4"/>
-                    <line x1="50" y1="450" x2="850" y2="450" stroke="rgba(201,168,76,0.05)" stroke-width="1" stroke-dasharray="8,4"/>
-                    <line x1="150" y1="150" x2="750" y2="750" stroke="rgba(201,168,76,0.04)" stroke-width="1" stroke-dasharray="6,6"/>
-                    <line x1="750" y1="150" x2="150" y2="750" stroke="rgba(201,168,76,0.04)" stroke-width="1" stroke-dasharray="6,6"/>
-                </svg>
-                <div class="direction dir-s">南</div>
-                <div class="direction dir-n">北</div>
-                <div class="direction dir-e">东</div>
-                <div class="direction dir-w">西</div>
-                <div class="trigram tri-li" data-trigram="li"><div class="symbol">☲</div><div class="name">离</div></div>
-                <div class="trigram tri-kun" data-trigram="kun"><div class="symbol">☷</div><div class="name">坤</div></div>
-                <div class="trigram tri-dui" data-trigram="dui"><div class="symbol">☱</div><div class="name">兑</div></div>
-                <div class="trigram tri-qian" data-trigram="qian"><div class="symbol">☰</div><div class="name">乾</div></div>
-                <div class="trigram tri-kan" data-trigram="kan"><div class="symbol">☵</div><div class="name">坎</div></div>
-                <div class="trigram tri-gen" data-trigram="gen"><div class="symbol">☶</div><div class="name">艮</div></div>
-                <div class="trigram tri-zhen" data-trigram="zhen"><div class="symbol">☳</div><div class="name">震</div></div>
-                <div class="trigram tri-xun" data-trigram="xun"><div class="symbol">☴</div><div class="name">巽</div></div>
-                <div class="center-palace" data-palace="kong"><div class="name">空亡</div><div class="god">勾陈</div></div>
-                <div class="palace good palace-da" data-palace="da"><div class="name">大安</div><div class="god">青龙</div><div class="element" style="background: rgba(76,175,80,0.2); color: #81c784;">木 · 东方</div><div class="houses">事业宫 · 命宫</div></div>
-                <div class="palace bad palace-liu" data-palace="liu"><div class="name">留连</div><div class="god">腾蛇</div><div class="element" style="background: rgba(255,152,0,0.2); color: #ffb74d;">土 · 东南</div><div class="houses">田宅宫 · 奴仆宫</div></div>
-                <div class="palace good palace-su" data-palace="su"><div class="name">速喜</div><div class="god">朱雀</div><div class="element" style="background: rgba(244,67,54,0.2); color: #ef5350;">火 · 南方</div><div class="houses">感情宫 · 夫妻宫</div></div>
-                <div class="palace bad palace-chi" data-palace="chi"><div class="name">赤口</div><div class="god">白虎</div><div class="element" style="background: rgba(176,190,197,0.2); color: #b0bec5;">金 · 西方</div><div class="houses">疾厄宫 · 兄弟宫</div></div>
-                <div class="palace good palace-xiao" data-palace="xiao"><div class="name">小吉</div><div class="god">玄武</div><div class="element" style="background: rgba(66,165,245,0.2); color: #42a5f5;">水 · 北方</div><div class="houses">驿马宫 · 子女宫</div></div>
-            </div>
-        </section>
-        <section class="wuxing-section" id="wuxing">
-            <h2 class="section-title">五行相生</h2>
-            <p class="section-subtitle">木生火 · 火生土 · 土生金 · 金生水 · 水生木</p>
-            <div class="wuxing-container">
-                <div class="wuxing-item wood" data-wuxing="wood"><div class="char">木</div><div class="label">东方甲乙</div></div>
-                <div class="arrow">→</div>
-                <div class="wuxing-item fire" data-wuxing="fire"><div class="char">火</div><div class="label">南方丙丁</div></div>
-                <div class="arrow">→</div>
-                <div class="wuxing-item earth" data-wuxing="earth"><div class="char">土</div><div class="label">中央戊己</div></div>
-                <div class="arrow">→</div>
-                <div class="wuxing-item metal" data-wuxing="metal"><div class="char">金</div><div class="label">西方庚辛</div></div>
-                <div class="arrow">→</div>
-                <div class="wuxing-item water" data-wuxing="water"><div class="char">水</div><div class="label">北方壬癸</div></div>
-                <div class="arrow">→</div>
-                <div class="wuxing-item wood" data-wuxing="wood2"><div class="char">木</div><div class="label">循环往复</div></div>
-            </div>
-        </section>
-        <footer id="about">
-            <p>小六壬 · 天地人神 · 掐指一算 · 吉凶自知</p>
-            <p style="margin-top: 8px; opacity: 0.6;">传统数术文化 · 仅供学习参考</p>
-        </footer>
-    </main>
-    <div class="info-panel" id="infoPanel">
-        <button class="close-panel" onclick="closePanel()">×</button>
-        <div id="panelContent"></div>
-    </div>
-    <script>
-        const starsContainer = document.getElementById('stars');
-        for (let i = 0; i < 100; i++) {
-            const star = document.createElement('div');
-            star.className = 'star';
-            star.style.left = Math.random() * 100 + '%';
-            star.style.top = Math.random() * 100 + '%';
-            star.style.animationDelay = Math.random() * 3 + 's';
-            starsContainer.appendChild(star);
-        }
-        const palaceData = {
-            da: { name: '大安', god: '青龙', element: '木', direction: '东方', number: '一、五、七', yinyang: '阳', meaning: '静止、心安、吉祥', poem: '大安事事昌，求谋在东方，失物去不远，宅舍保安康。行人身未动，病者主无妨，将军回田野，仔细与推详。', houses: ['事业宫', '命宫'], description: '大安为吉宫，主稳定和正面事物。身不动时，属木青龙。代表安稳、不动、祥和，在六神中代表着大吉之象。', details: ['宜静不宜动', '主肝胆之病', '代表贵人平稳', '无克主有官职'] },
-            liu: { name: '留连', god: '腾蛇', element: '土', direction: '东南', number: '二、八、十', yinyang: '阴', meaning: '暗昧不明、延迟、纠缠', poem: '留连事难成，求谋日未明，官事只宜缓，去者未回程。失物南方见，急讨方称心，更须防口舌，人口且平平。', houses: ['田宅宫', '奴仆宫'], description: '留连卒未归时，属水玄武（腾蛇）。凡谋事主二、八、十。主牵连、牵扯、恋恋不舍、不愿离开。', details: ['事难成', '去者未回程', '防口舌', '虚病阴人'] },
-            su: { name: '速喜', god: '朱雀', element: '火', direction: '南方', number: '三、六、九', yinyang: '阳', meaning: '快速、喜庆、吉利', poem: '速喜喜来临，求财向南行，失物申未午，逢人路上寻。官事有福德，病者无祸侵，田宅六畜吉，行人有信音。', houses: ['感情宫', '夫妻宫'], description: '速喜人便至时，属火朱雀。凡谋事主三、六、九。主短暂的欢喜、喜庆，力量强而短暂，为中吉之象。', details: ['喜事速至', '求财向南', '病者无祸', '行人有信'] },
-            chi: { name: '赤口', god: '白虎', element: '金', direction: '西方', number: '四、七、十', yinyang: '阴', meaning: '口舌、凶险、惊恐', poem: '赤口主口舌，官非切要防，失物急去寻，行人有惊慌。鸡犬多作怪，病者出西方，更须防咒诅，恐怕染瘟癀。', houses: ['疾厄宫', '兄弟宫'], description: '赤口官事凶时，属金白虎。凡谋事主四、七、十。主口舌是非、凶险、官伤、险难，为中凶之象。', details: ['防口舌官非', '失物急寻', '病出西方', '防诅咒'] },
-            xiao: { name: '小吉', god: '玄武', element: '水', direction: '北方', number: '一、五、七', yinyang: '阳', meaning: '和合、吉利', poem: '小吉最吉昌，路上好商量，阴人来报喜，失物在坤方。行人立便至，交关甚是强，凡事皆和合，病者祷上苍。', houses: ['驿马宫', '子女宫'], description: '小吉人来喜时，五行属木（水），临六合。凡谋事主一、五、七。为小吉之象，主和合、吉利。', details: ['最吉昌', '行人立至', '凡事和合', '阴人报喜'] },
-            kong: { name: '空亡', god: '勾陈', element: '土', direction: '中央', number: '三、六、九', yinyang: '阴', meaning: '不祥、无结果、忧虑', poem: '空亡事不长，阴人小乖张，求财无利益，行人有灾殃。失物寻不见，官事有刑场，病人逢暗鬼，禳解保安康。', houses: ['福德宫', '父母宫'], description: '空亡信音稀时，属土勾陈。凡谋事主三、六、九。主空白、死亡、封闭，为大凶之象。', details: ['事不长', '求财无利', '行人灾殃', '病人逢暗鬼'] }
-        };
-        const trigramData = {
-            li: { name: '离', symbol: '☲', element: '火', nature: '阴中含阳', direction: '南' },
-            kun: { name: '坤', symbol: '☷', element: '土', nature: '纯阴之卦', direction: '西南' },
-            dui: { name: '兑', symbol: '☱', element: '金', nature: '一阴二阳', direction: '西' },
-            qian: { name: '乾', symbol: '☰', element: '金', nature: '纯阳之卦', direction: '西北' },
-            kan: { name: '坎', symbol: '☵', element: '水', nature: '阳中含阴', direction: '北' },
-            gen: { name: '艮', symbol: '☶', element: '土', nature: '一阳二阴', direction: '东北' },
-            zhen: { name: '震', symbol: '☳', element: '木', nature: '一阳二阴', direction: '东' },
-            xun: { name: '巽', symbol: '☴', element: '木', nature: '一阴二阳', direction: '东南' }
-        };
-        const wuxingData = {
-            wood: { name: '木', direction: '东方', stems: '甲乙', branches: '寅卯', season: '春', color: '#4caf50' },
-            fire: { name: '火', direction: '南方', stems: '丙丁', branches: '巳午', season: '夏', color: '#f44336' },
-            earth: { name: '土', direction: '中央', stems: '戊己', branches: '辰戌丑未', season: '四季', color: '#ff9800' },
-            metal: { name: '金', direction: '西方', stems: '庚辛', branches: '申酉', season: '秋', color: '#b0bec5' },
-            water: { name: '水', direction: '北方', stems: '壬癸', branches: '亥子', season: '冬', color: '#42a5f5' }
-        };
-        function showPanel(content) {
-            document.getElementById('panelContent').innerHTML = content;
-            document.getElementById('infoPanel').classList.add('active');
-        }
-        function closePanel() {
-            document.getElementById('infoPanel').classList.remove('active');
-        }
-        document.querySelectorAll('[data-palace]').forEach(el => {
-            el.addEventListener('click', () => {
-                const key = el.dataset.palace;
-                const data = palaceData[key];
-                const color = key === 'da' || key === 'su' || key === 'xiao' ? '#e57373' : (key === 'kong' ? '#ffb74d' : '#81c784');
-                const content = `<h3 style="color: ${color}">${data.name}</h3><div class="info-section"><h4>六神</h4><p>${data.god}</p></div><div class="info-section"><h4>五行方位</h4><p>${data.element} · ${data.direction}</p></div><div class="info-section"><h4>主事数字</h4><p>${data.number}</p></div><div class="info-section"><h4>十二宫</h4><p>${data.houses.join(' · ')}</p></div><div class="info-section"><h4>基本含义</h4><p>${data.meaning}</p></div><div class="info-section"><h4>断辞口诀</h4><p style="font-style: italic; color: var(--gold);">${data.poem}</p></div><div class="info-section"><h4>详细解释</h4><p>${data.description}</p></div><div class="info-section"><h4>要点提示</h4><p>${data.details.map(d => '• ' + d).join('<br>')}</p></div>`;
-                showPanel(content);
-            });
-        });
-        document.querySelectorAll('[data-trigram]').forEach(el => {
-            el.addEventListener('click', () => {
-                const key = el.dataset.trigram;
-                const data = trigramData[key];
-                const content = `<h3>${data.symbol} ${data.name}卦</h3><div class="info-section"><h4>五行属性</h4><p>${data.element}</p></div><div class="info-section"><h4>方位</h4><p>${data.direction}</p></div><div class="info-section"><h4>卦象特征</h4><p>${data.nature}</p></div>`;
-                showPanel(content);
-            });
-        });
-        document.querySelectorAll('[data-wuxing]').forEach(el => {
-            el.addEventListener('click', () => {
-                const key = el.dataset.wuxing.replace('2', '');
-                const data = wuxingData[key];
-                const content = `<h3 style="color: ${data.color}">${data.name}</h3><div class="info-section"><h4>方位</h4><p>${data.direction}</p></div><div class="info-section"><h4>天干</h4><p>${data.stems}</p></div><div class="info-section"><h4>地支</h4><p>${data.branches}</p></div><div class="info-section"><h4>季节</h4><p>${data.season}</p></div>`;
-                showPanel(content);
-            });
-        });
-        document.addEventListener('click', (e) => {
-            const panel = document.getElementById('infoPanel');
-            if (panel.classList.contains('active') && !panel.contains(e.target) && !e.target.closest('[data-palace], [data-trigram], [data-wuxing]')) {
-                closePanel();
-            }
-        });
-        document.querySelectorAll('nav a').forEach(anchor => {
-            anchor.addEventListener('click', function(e) {
-                e.preventDefault();
-                const target = document.querySelector(this.getAttribute('href'));
-                if (target) {
-                    target.scrollIntoView({ behavior: 'smooth' });
-                }
-            });
-        });
-    </script>
+<div class="stars" id="stars"></div>
+<header><div class="logo">小六壬</div><nav><a href="#chart">六宫图</a><a href="#wuxing">五行</a><a href="#about">关于</a></nav></header>
+<main>
+<section class="hero" id="chart">
+<h1 class="hero-title">干支五行方位全图</h1>
+<p class="hero-sub">六宫 · 六神 · 天干地支 · 八卦 · 五行 · 阴阳</p>
+<div class="chart-wrap">
+<svg class="chart-svg" viewBox="0 0 880 880"><circle cx="440" cy="440" r="430" fill="none" stroke="rgba(201,168,76,.08)" stroke-width="1"/><circle cx="440" cy="440" r="340" fill="none" stroke="rgba(201,168,76,.06)" stroke-width="1"/><circle cx="440" cy="440" r="250" fill="none" stroke="rgba(201,168,76,.05)" stroke-width="1"/><line x1="440" y1="40" x2="440" y2="840" stroke="rgba(201,168,76,.04)" stroke-width="1" stroke-dasharray="6,4"/><line x1="40" y1="440" x2="840" y2="440" stroke="rgba(201,168,76,.04)" stroke-width="1" stroke-dasharray="6,4"/><line x1="140" y1="140" x2="740" y2="740" stroke="rgba(201,168,76,.03)" stroke-width="1" stroke-dasharray="4,6"/><line x1="740" y1="140" x2="140" y2="740" stroke="rgba(201,168,76,.03)" stroke-width="1" stroke-dasharray="4,6"/></svg>
+<div class="dir dir-main d-s">南</div><div class="dir dir-main d-n">北</div><div class="dir dir-main d-e">东</div><div class="dir dir-main d-w">西</div><div class="dir dir-sub d-se">东南</div><div class="dir dir-sub d-sw">西南</div><div class="dir dir-sub d-ne">东北</div><div class="dir dir-sub d-nw">西北</div>
+<div class="tri fire t-s" data-tri="li"><div class="sym">☲</div><div class="nm">离</div><div class="el el-fire">火</div><div class="yy">阴中含阳</div></div>
+<div class="tri earth t-sw" data-tri="kun"><div class="sym">☷</div><div class="nm">坤</div><div class="el el-earth">土</div><div class="yy">纯阴之卦</div></div>
+<div class="tri metal t-w" data-tri="dui"><div class="sym">☱</div><div class="nm">兑</div><div class="el el-metal">金</div><div class="yy">一阴二阳</div></div>
+<div class="tri metal t-nw" data-tri="qian"><div class="sym">☰</div><div class="nm">乾</div><div class="el el-metal">金</div><div class="yy">纯阳之卦</div></div>
+<div class="tri water t-n" data-tri="kan"><div class="sym">☵</div><div class="nm">坎</div><div class="el el-water">水</div><div class="yy">阳中含阴</div></div>
+<div class="tri earth t-ne" data-tri="gen"><div class="sym">☶</div><div class="nm">艮</div><div class="el el-earth">土</div><div class="yy">一阳二阴</div></div>
+<div class="tri wood t-e" data-tri="zhen"><div class="sym">☳</div><div class="nm">震</div><div class="el el-wood">木</div><div class="yy">一阳二阴</div></div>
+<div class="tri wood t-se" data-tri="xun"><div class="sym">☴</div><div class="nm">巽</div><div class="el el-wood">木</div><div class="yy">一阴二阳</div></div>
+<div class="br" style="top:13%;left:50%;transform:translateX(-50%)"><div class="nm">午</div><div class="info">火·阳支</div></div>
+<div class="br" style="top:18%;right:22%;transform:translateX(50%)"><div class="nm">未</div><div class="info">土·阴支</div></div>
+<div class="br" style="top:30%;right:12%"><div class="nm">申</div><div class="info">金·阳支</div></div>
+<div class="br" style="top:50%;right:8%;transform:translateY(-50%)"><div class="nm">酉</div><div class="info">金·阴支</div></div>
+<div class="br" style="bottom:30%;right:12%"><div class="nm">戌</div><div class="info">土·阳支</div></div>
+<div class="br" style="bottom:18%;right:22%;transform:translateX(50%)"><div class="nm">亥</div><div class="info">水·阴支</div></div>
+<div class="br" style="bottom:13%;left:50%;transform:translateX(-50%)"><div class="nm">子</div><div class="info">水·阳支</div></div>
+<div class="br" style="bottom:18%;left:22%;transform:translateX(-50%)"><div class="nm">丑</div><div class="info">土·阴支</div></div>
+<div class="br" style="bottom:30%;left:12%"><div class="nm">寅</div><div class="info">木·阳支</div></div>
+<div class="br" style="top:50%;left:8%;transform:translateY(-50%)"><div class="nm">卯</div><div class="info">木·阴支</div></div>
+<div class="br" style="top:30%;left:12%"><div class="nm">辰</div><div class="info">土·阳支</div></div>
+<div class="br" style="top:18%;left:22%;transform:translateX(-50%)"><div class="nm">巳</div><div class="info">火·阴支</div></div>
+<div class="pal good p-da" data-pal="da"><div class="nm">大安</div><div class="god">🐉 青龙</div><div class="stems">甲 乙</div><div class="branches">寅 · 卯 · 辰</div><div class="el el-wood">木 · 东方</div><div class="houses">事业宫 · 命宫</div><div class="yy">甲寅为阳 · 乙卯辰为阴</div></div>
+<div class="pal bad p-liu" data-pal="liu"><div class="nm">留连</div><div class="god">🐍 腾蛇</div><div class="stems">—</div><div class="branches">辰 · 巳</div><div class="el el-fire" style="background:rgba(76,175,80,.08);color:#81c784;border-color:rgba(76,175,80,.2)">木→火 · 东南</div><div class="houses">田宅宫 · 奴仆宫</div><div class="yy">辰为阳 · 巳为阴</div></div>
+<div class="pal good p-su" data-pal="su"><div class="nm">速喜</div><div class="god">🐦 朱雀</div><div class="stems">丙 丁</div><div class="branches">巳 · 午 · 未</div><div class="el el-fire">火 · 南方</div><div class="houses">感情宫 · 夫妻宫</div><div class="yy">丙午为阳 · 丁巳未为阴</div></div>
+<div class="pal bad p-chi" data-pal="chi"><div class="nm">赤口</div><div class="god">🐯 白虎</div><div class="stems">庚 辛</div><div class="branches">申 · 酉 · 戌</div><div class="el el-metal">金 · 西方</div><div class="houses">疾厄宫 · 兄弟宫</div><div class="yy">庚申戌为阳 · 辛酉为阴</div></div>
+<div class="pal good p-xiao" data-pal="xiao"><div class="nm">小吉</div><div class="god">🐢 玄武</div><div class="stems">壬 癸</div><div class="branches">亥 · 子 · 丑</div><div class="el el-water">水 · 北方</div><div class="houses">驿马宫 · 子女宫</div><div class="yy">壬子为阳 · 癸亥丑为阴</div></div>
+<div class="pal ctr p-kong" data-pal="kong"><div class="nm">空亡</div><div class="god">🐕 勾陈</div><div class="stems">戊 己</div><div class="branches">中央</div><div class="el el-earth">土 · 中央</div><div class="yy">戊阳土 · 己阴土</div></div>
+</div></section>
+<section class="wx-sec" id="wuxing"><h2 class="sec-title">五行相生</h2><p class="sec-sub">木生火 · 火生土 · 土生金 · 金生水 · 水生木</p><div class="wx-row"><div class="wx-item wood" data-wx="wood"><div class="ch">木</div><div class="lb">东方甲乙</div></div><div class="arr">→</div><div class="wx-item fire" data-wx="fire"><div class="ch">火</div><div class="lb">南方丙丁</div></div><div class="arr">→</div><div class="wx-item earth" data-wx="earth"><div class="ch">土</div><div class="lb">中央戊己</div></div><div class="arr">→</div><div class="wx-item metal" data-wx="metal"><div class="ch">金</div><div class="lb">西方庚辛</div></div><div class="arr">→</div><div class="wx-item water" data-wx="water"><div class="ch">水</div><div class="lb">北方壬癸</div></div><div class="arr">→</div><div class="wx-item wood"><div class="ch">木</div><div class="lb">循环往复</div></div></div></section>
+<footer id="about"><p>小六壬 · 干支五行方位全图 · 掐指一算 · 吉凶自知</p><p style="margin-top:6px;opacity:.5">传统数术文化 · 仅供学习参考</p></footer>
+</main>
+<div class="info-panel" id="infoPanel"><button class="close-btn" onclick="closePanel()">×</button><div id="panelContent"></div></div>
+<script>
+const sc=document.getElementById('stars');for(let i=0;i<80;i++){const s=document.createElement('div');s.className='star';s.style.left=Math.random()*100+'%';s.style.top=Math.random()*100+'%';s.style.animationDelay=Math.random()*4+'s';sc.appendChild(s)}
+const PD={da:{name:'大安',god:'青龙 🐉',element:'木',direction:'东方',stems:'甲乙',branches:'寅卯辰',number:'一、五、七',yinyang:'阳',meaning:'静止、心安、吉祥',poem:'大安事事昌，求谋在东方，失物去不远，宅舍保安康。行人身未动，病者主无妨，将军回田野，仔细与推详。',houses:['事业宫','命宫'],desc:'大安为吉宫，主稳定和正面事物。身不动时，属木青龙。代表安稳、不动、祥和。',tips:['宜静不宜动','主肝胆之病','代表贵人平稳','无克主有官职']},liu:{name:'留连',god:'腾蛇 🐍',element:'土',direction:'东南',stems:'—',branches:'辰巳',number:'二、八、十',yinyang:'阴',meaning:'暗昧不明、延迟、纠缠',poem:'留连事难成，求谋日未明，官事只宜缓，去者未回程。失物南方见，急讨方称心，更须防口舌，人口且平平。',houses:['田宅宫','奴仆宫'],desc:'留连卒未归时，属土腾蛇。凡谋事主二、八、十。主牵连、牵扯、恋恋不舍。',tips:['事难成','去者未回程','防口舌','虚病阴人']},su:{name:'速喜',god:'朱雀 🐦',element:'火',direction:'南方',stems:'丙丁',branches:'巳午未',number:'三、六、九',yinyang:'阳',meaning:'快速、喜庆、吉利',poem:'速喜喜来临，求财向南行，失物申未午，逢人路上寻。官事有福德，病者无祸侵，田宅六畜吉，行人有信音。',houses:['感情宫','夫妻宫'],desc:'速喜人便至时，属火朱雀。凡谋事主三、六、九。主短暂的欢喜、喜庆，为中吉之象。',tips:['喜事速至','求财向南','病者无祸','行人有信']},chi:{name:'赤口',god:'白虎 🐯',element:'金',direction:'西方',stems:'庚辛',branches:'申酉戌',number:'四、七、十',yinyang:'阴',meaning:'口舌、凶险、惊恐',poem:'赤口主口舌，官非切要防，失物急去寻，行人有惊慌。鸡犬多作怪，病者出西方，更须防咒诅，恐怕染瘟癀。',houses:['疾厄宫','兄弟宫'],desc:'赤口官事凶时，属金白虎。凡谋事主四、七、十。主口舌是非、凶险、官伤。',tips:['防口舌官非','失物急寻','病出西方','防诅咒']},xiao:{name:'小吉',god:'玄武 🐢',element:'水',direction:'北方',stems:'壬癸',branches:'亥子丑',number:'一、五、七',yinyang:'阳',meaning:'和合、吉利',poem:'小吉最吉昌，路上好商量，阴人来报喜，失物在坤方。行人立便至，交关甚是强，凡事皆和合，病者祷上苍。',houses:['驿马宫','子女宫'],desc:'小吉人来喜时，属水玄武。凡谋事主一、五、七。为小吉之象，主和合、吉利。',tips:['最吉昌','行人立至','凡事和合','阴人报喜']},kong:{name:'空亡',god:'勾陈 🐕',element:'土',direction:'中央',stems:'戊己',branches:'中央',number:'三、六、九',yinyang:'阴',meaning:'不祥、无结果、忧虑',poem:'空亡事不长，阴人小乖张，求财无利益，行人有灾殃。失物寻不见，官事有刑场，病人逢暗鬼，禳解保安康。',houses:['福德宫','父母宫'],desc:'空亡信音稀时，属土勾陈。凡谋事主三、六、九。主空白、死亡、封闭，为大凶之象。',tips:['事不长','求财无利','行人灾殃','病人逢暗鬼']}};
+const TD={li:{name:'离',sym:'☲',el:'火',nature:'阴中含阳',dir:'南',img:'光明、美丽、文明、附丽'},kun:{name:'坤',sym:'☷',el:'土',nature:'纯阴之卦',dir:'西南',img:'大地、包容、柔顺、母亲'},dui:{name:'兑',sym:'☱',el:'金',nature:'一阴二阳',dir:'西',img:'喜悦、口舌、泽、少女'},qian:{name:'乾',sym:'☰',el:'金',nature:'纯阳之卦',dir:'西北',img:'天、刚健、父亲、君王'},kan:{name:'坎',sym:'☵',el:'水',nature:'阳中含阴',dir:'北',img:'水、险陷、智慧、中男'},gen:{name:'艮',sym:'☶',el:'土',nature:'一阳二阴',dir:'东北',img:'山、静止、少男、守护'},zhen:{name:'震',sym:'☳',el:'木',nature:'一阳二阴',dir:'东',img:'雷、震动、长男、行动'},xun:{name:'巽',sym:'☴',el:'木',nature:'一阴二阳',dir:'东南',img:'风、进入、长女、柔和'}};
+const WD={wood:{name:'木',dir:'东方',stems:'甲乙',branches:'寅卯',season:'春',color:'#4caf50',img:'生长、条达、曲直、仁慈'},fire:{name:'火',dir:'南方',stems:'丙丁',branches:'巳午',season:'夏',color:'#f44336',img:'炎热、向上、礼仪、文明'},earth:{name:'土',dir:'中央',stems:'戊己',branches:'辰戌丑未',season:'四季',color:'#ff9800',img:'承载、生化、厚重、信义'},metal:{name:'金',dir:'西方',stems:'庚辛',branches:'申酉',season:'秋',color:'#b0bec5',img:'肃杀、变革、刚毅、义气'},water:{name:'水',dir:'北方',stems:'壬癸',branches:'亥子',season:'冬',color:'#42a5f5',img:'润下、寒冷、智慧、智慧'}};
+function showPanel(c){document.getElementById('panelContent').innerHTML=c;document.getElementById('infoPanel').classList.add('active')}
+function closePanel(){document.getElementById('infoPanel').classList.remove('active')}
+document.querySelectorAll('[data-pal]').forEach(el=>{el.addEventListener('click',()=>{const d=PD[el.dataset.pal];const c=el.dataset.pal==='kong'?'#ffb74d':(['da','su','xiao'].includes(el.dataset.pal)?'#e57373':'#81c784');showPanel(`<h3 style="color:${c}">${d.name}</h3><div class="is"><h4>六神</h4><p>${d.god}</p></div><div class="is"><h4>五行方位</h4><p>${d.element} · ${d.direction}</p></div><div class="is"><h4>天干</h4><p>${d.stems}</p></div><div class="is"><h4>地支</h4><p>${d.branches}</p></div><div class="is"><h4>主事数字</h4><p>${d.number}</p></div><div class="is"><h4>十二宫</h4><p>${d.houses.join(' · ')}</p></div><div class="is"><h4>基本含义</h4><p>${d.meaning}</p></div><div class="is"><h4>断辞口诀</h4><p style="font-style:italic;color:var(--gold)">${d.poem}</p></div><div class="is"><h4>详细解释</h4><p>${d.desc}</p></div><div class="is"><h4>要点提示</h4><p>${d.tips.map(t=>'• '+t).join('<br>')}</p></div>`)})});
+document.querySelectorAll('[data-tri]').forEach(el=>{el.addEventListener('click',()=>{const d=TD[el.dataset.tri];showPanel(`<h3>${d.sym} ${d.name}卦</h3><div class="is"><h4>五行属性</h4><p>${d.el}</p></div><div class="is"><h4>方位</h4><p>${d.dir}</p></div><div class="is"><h4>卦象特征</h4><p>${d.nature}</p></div><div class="is"><h4>意象</h4><p>${d.img}</p></div>`)})});
+document.querySelectorAll('[data-wx]').forEach(el=>{el.addEventListener('click',()=>{const d=WD[el.dataset.wx];showPanel(`<h3 style="color:${d.color}">${d.name}</h3><div class="is"><h4>方位</h4><p>${d.dir}</p></div><div class="is"><h4>天干</h4><p>${d.stems}</p></div><div class="is"><h4>地支</h4><p>${d.branches}</p></div><div class="is"><h4>季节</h4><p>${d.season}</p></div><div class="is"><h4>意象</h4><p>${d.img}</p></div>`)})});
+document.addEventListener('click',e=>{const p=document.getElementById('infoPanel');if(p.classList.contains('active')&&!p.contains(e.target)&&!e.target.closest('[data-pal],[data-tri],[data-wx]'))closePanel()});
+document.querySelectorAll('nav a').forEach(a=>{a.addEventListener('click',function(e){e.preventDefault();const t=document.querySelector(this.getAttribute('href'));if(t)t.scrollIntoView({behavior:'smooth'})})});
+</script>
 </body>
 </html>
